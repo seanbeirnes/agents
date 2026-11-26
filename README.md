@@ -49,6 +49,10 @@ OpenCode discovers skills in `~/.claude/skills/` natively, so skills are linked 
 | `/pr-create` | Analyze the current branch, draft a pull request, and create it with GitHub CLI. |
 | `/gh-reply` | Draft or post a GitHub issue or PR reply, prefixed with an AI disclaimer. |
 | `/call-tree` | Draw an ASCII call-tree diagram of a file, feature, or pull request. |
+| `/project-start` | Lead a project: plan it with you in `intent.md` and `plan.md`, then start and coordinate one worker agent per piece. |
+| `/agent-start` | Start or resume as a worker: plan against `spec.md`, implement, log evidence for every acceptance criterion, open a pull request. |
+
+`/project-start` and `/agent-start` need `hagent`, which creates projects and agents under `~/agents` and opens them in Herdr. It ships with the dev VM config in [`seanbeirnes/nixos-vms`](https://github.com/seanbeirnes/nixos-vms); without it, the skills say so and stop.
 
 Claude Code exposes each skill as a slash command directly. OpenCode uses the thin wrappers in `opencode/commands/`, so the names match in both tools.
 
