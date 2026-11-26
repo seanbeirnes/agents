@@ -46,45 +46,93 @@ later session, keep notes, plans, and related data in
 If I didn't give a project or task name, or an issue or ticket, infer a name
 from my request.
 
-Each project directory looks like this:
+Each project directory looks like this. The project root is also the lead's
+directory (the agent I talk to); each other agent gets `agent-<name>/`, named
+after its task (e.g. `agent-guard-script`):
 
-- `plan.md`: the project's big-picture plan
-- `repos/<name>`: a symlink to each repository the project works in (my
-  checkout, e.g. `~/Desktop/repos/myapp`)
-- `agent-<name>/`: one directory per agent, named after the agent's task
-  (inferred from the request, e.g. `agent-guard-script`)
-  - `notes.md`
-  - `plan.md`
-  - `next-steps.md`
-  - `worktree/`: the agent's own git worktree, when its task changes code
+```text
+~/agents/<project>/
+├── intent.md, plan.md, notes.md, next-steps.md   the lead's files
+├── agent.json                                    the lead's record
+├── repos/<name> -> ~/Desktop/repos/<name>        my checkout of each repo
+├── worktree/                                     the lead's worktree, if it changes code
+└── agent-<name>/
+    ├── spec.md, plan.md, notes.md, next-steps.md
+    ├── evidence/                                 screenshots and saved output
+    ├── agent.json
+    └── worktree/                                 its own git worktree, if it changes code
+```
+
+Files sit next to `worktree/`, never inside it, so removing a worktree never
+deletes them. Most projects have one primary repo, and every agent that changes
+code has its own worktree of it. Each agent changes one repo (a lead working
+alone may change several).
+
+If `hagent` is on your `PATH`, use it to create projects and agents (`hagent
+help`), and let it write `agent.json`; don't edit that file yourself.
 
 ### Working alongside other agents
 
-- Edit only your own `agent-<name>/` directory and worktree, plus your own row
-  of the board in the root `plan.md`. Read everything else, but don't change it.
-- Never edit my checkout in `repos/<name>`. Create your worktree from it with
-  absolute paths, because git resolves relative ones from the real checkout
-  behind the symlink:
+- Edit only your own directory and worktree. Read everything else, but don't
+  change it. The lead's own files are the ones at the root, not the workers'
+  directories; the one worker file it writes is each worker's `spec.md`.
+- Never edit my checkout in `repos/<name>`. Without `hagent`, create your
+  worktree from it with absolute paths, because git resolves relative ones from
+  the real checkout behind the symlink:
   `git -C ~/agents/<project>/repos/<name> worktree add ~/agents/<project>/agent-<name>/worktree -b <branch>`,
   where the branch includes the project ID (e.g. `feat/PROJ-123-api`).
-- When you start or resume, read the root `plan.md` and the other agents'
-  `notes.md` and `next-steps.md`.
+- When you start or resume, read the root `intent.md` and `plan.md` and the
+  other agents' `notes.md` and `next-steps.md`.
 - If your task needs a change in another agent's area, don't make it. Write it
-  in your `next-steps.md` and tell me.
+  in your `next-steps.md` and tell me (or the lead).
 - Never send input to another agent's terminal, for example through `herdr pane
-  run` or `herdr agent prompt`, to answer its questions or approve its prompts.
-  Only send input to panes you created.
+  run` or `herdr agent prompt`. The one exception: a lead messages the workers
+  it started with `hagent tell`, and answers their questions about the work.
+  Nobody answers another agent's permission prompts; the lead tells me which
+  agent is waiting and on what.
+- A subagent (one you start inside your own session) works in your worktree and
+  never gets a worktree of its own. Work big enough to need one is a worker.
 
 ### The board
 
-The root `plan.md` splits the project into pieces, one per agent, with a board:
+The root `plan.md` splits the project into pieces, one per worker, with a board:
 
-| Piece | Agent | Model | Branch | Status |
-| --- | --- | --- | --- | --- |
-| Discount model and API | agent-api | opus | `feat/PROJ-123-api` | not started |
+| Piece | Agent | Model | Branch |
+| --- | --- | --- | --- |
+| Discount model and API | agent-api | claude-sonnet-5-5 | `feat/PROJ-123-api` |
 
-Split along module or file boundaries so agents' changes don't overlap. Status
-is one of `not started`, `in progress`, `blocked`, or `done`.
+Split along module or file boundaries so agents' changes don't overlap. Each
+agent's status (`not started`, `in progress`, `blocked`, or `done`) lives in its
+`agent.json`: set it with `hagent status`, and see everyone's with `hagent
+list`. Without `hagent`, add a Status column to the board instead.
+
+### intent.md
+
+At the project root: WHY the work is needed. The problem, the desired outcome,
+who and what is affected, constraints, what's out of scope, and open questions.
+The lead drafts it and I correct it. Workers don't get their own: their WHY is
+this file plus their row on the board.
+
+### spec.md
+
+WHAT a piece of work must do, as acceptance criteria `AC-1`, `AC-2`, and so on.
+Each one must be checkable by a test, a command, an API call, or a browser run.
+The lead writes each worker's spec. Work that doesn't change behavior (docs,
+chores) can skip it.
+
+### Definition of done
+
+Work is done only when every criterion in `spec.md` has a line like this in
+`notes.md`:
+
+```text
+- AC-1: pass — <evidence>
+```
+
+Any evidence counts: test output, a command and its result, a screenshot saved
+in `evidence/`. Never log a pass without evidence; until every criterion passes,
+keep working, or write down in `next-steps.md` why you're blocked. `hagent
+status done` refuses until every criterion passes.
 
 ### notes.md
 
@@ -97,10 +145,15 @@ At the project root, this describes the overall purpose and big-picture plan of
 the project. It's often divided into phases.
 
 In an agent directory, it's the plan for one big task, which may be a phase of
-the project plan. The agent drafts it and we refine it together until I approve
-it ("that's great, go do it"). From then on, the agent works without checking
-back on individual steps or commits, until the end state the plan describes is
-implemented.
+the project plan. It ends with a Verification section: for each criterion in
+`spec.md`, how it's checked (cheapest first), the steps, and the expected
+result.
+
+The agent drafts its plan and refines it until it's approved: by me for a lead
+or an agent I talk to directly, by the lead for its workers. I approve the
+project's `intent.md` and `plan.md` myself. Once a plan is approved ("that's
+great, go do it"), the agent works without checking back on individual steps or
+commits, until the end state the plan describes is implemented.
 
 ### next-steps.md
 
