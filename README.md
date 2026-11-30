@@ -49,6 +49,10 @@ OpenCode discovers skills in `~/.claude/skills/` natively, so skills are linked 
 | `/pr-create` | Analyze the current branch, draft a pull request, and create it with GitHub CLI. |
 | `/gh-reply` | Draft or post a GitHub issue or PR reply, prefixed with an AI disclaimer. |
 | `/call-tree` | Draw an ASCII call-tree diagram of a file, feature, or pull request. |
+| `/project-start` | Lead a project: plan it with you in `intent.md` and `plan.md`, then start and coordinate one worker agent per piece. |
+| `/agent-start` | Start or resume as a worker: plan against `spec.md`, implement, log evidence for every acceptance criterion, open a pull request. |
+
+`/project-start` and `/agent-start` need `hagent`, which creates projects and agents under `~/agents` and opens them in Herdr. It ships with the dev VM config in [`seanbeirnes/nixos-vms`](https://github.com/seanbeirnes/nixos-vms); without it, the skills say so and stop.
 
 Claude Code exposes each skill as a slash command directly. OpenCode uses the thin wrappers in `opencode/commands/`, so the names match in both tools.
 
@@ -59,8 +63,8 @@ Three layers, from soft to hard:
 1. **Instructions.** The Safety section of `AGENTS.md` tells agents to avoid risky commands in the first place.
 2. **Permission rules.** `claude/settings.json` and `opencode/opencode.json` express the same policy for each tool:
    - **Deny**, never allowed: force pushes, deleting repositories or releases, expiring the reflog, wiping disks.
-   - **Ask**, needs approval: pushing, amending, rebasing, merging, resetting, cleaning, deleting branches, creating or commenting on pull requests and issues, `gh api`, `sudo`, system rebuilds, and editing or reading `.env` files.
-   - **Allow**, no prompt: Git and GitHub CLI reads, `git add`, `git commit`, switching and creating branches.
+   - **Ask**, needs approval: pushing, amending, rebasing, merging, resetting, cleaning, deleting branches, creating or commenting on pull requests and issues, `gh api`, `sudo`, system rebuilds, editing or reading `.env` files, and Herdr commands that type into a pane, prompt an agent, close anything, remove a worktree, stop the Herdr server, or delete a Herdr session.
+   - **Allow**, no prompt: Git and GitHub CLI reads, `git add`, `git commit`, switching and creating branches, `git worktree add|list`, `hagent`, and Herdr commands that only read or lay out workspaces.
 3. **Guard script.** [`hooks/guard.sh`](hooks/guard.sh) checks the actual command before it runs, which catches what patterns can't:
    - **Blocks** `rm` on a variable or command substitution, `rm -r`/`-f` on `/`, a top-level directory, a home directory or anything directly in it, `.`, `..`, or `*`, `find -delete` from those places, and force pushes in any form (including `git -C dir push -f`).
    - **Asks** before a command or file read touches a `.env` file (`.env.example` is fine).
