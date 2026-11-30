@@ -116,7 +116,11 @@ this file plus their row on the board.
 ### spec.md
 
 WHAT a piece of work must do, as acceptance criteria `AC-1`, `AC-2`, and so on.
-Each one must be checkable by a test, a command, an API call, or a browser run.
+Write each one as a list item that starts with its ID, like
+`- **AC-1:** <what must be true>`. Only those lines count as criteria, so the
+spec can mention other criteria (for example the project's) without turning them
+into its own. Each one must be checkable by a test, a command, an API call, or a
+browser run.
 The lead writes each worker's spec. Work that doesn't change behavior (docs,
 chores) can skip it.
 
