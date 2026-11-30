@@ -119,7 +119,9 @@
       "Bash(herdr tab close *)",
       "Bash(herdr pane close *)",
       "Bash(herdr worktree remove *)",
-      "Bash(herdr session stop *)"
+      "Bash(herdr session stop *)",
+      "Bash(herdr server stop*)",
+      "Bash(herdr session delete *)"
     ],
     "deny": [
       "Bash(git push *--force*)",
@@ -133,9 +135,7 @@
       "Bash(mkfs*)",
       "Bash(dd *of=/dev/*)",
       "Bash(diskutil erase*)",
-      "Bash(diskutil zeroDisk*)",
-      "Bash(herdr server stop*)",
-      "Bash(herdr session delete *)"
+      "Bash(diskutil zeroDisk*)"
     ]
   },
   "hooks": {

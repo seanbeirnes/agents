@@ -62,8 +62,8 @@ Three layers, from soft to hard:
 
 1. **Instructions.** The Safety section of `AGENTS.md` tells agents to avoid risky commands in the first place.
 2. **Permission rules.** `claude/settings.json` and `opencode/opencode.json` express the same policy for each tool:
-   - **Deny**, never allowed: force pushes, deleting repositories or releases, expiring the reflog, wiping disks, stopping the Herdr server, deleting Herdr sessions.
-   - **Ask**, needs approval: pushing, amending, rebasing, merging, resetting, cleaning, deleting branches, creating or commenting on pull requests and issues, `gh api`, `sudo`, system rebuilds, editing or reading `.env` files, and Herdr commands that type into a pane, prompt an agent, close anything, or remove a worktree.
+   - **Deny**, never allowed: force pushes, deleting repositories or releases, expiring the reflog, wiping disks.
+   - **Ask**, needs approval: pushing, amending, rebasing, merging, resetting, cleaning, deleting branches, creating or commenting on pull requests and issues, `gh api`, `sudo`, system rebuilds, editing or reading `.env` files, and Herdr commands that type into a pane, prompt an agent, close anything, remove a worktree, stop the Herdr server, or delete a Herdr session.
    - **Allow**, no prompt: Git and GitHub CLI reads, `git add`, `git commit`, switching and creating branches, `git worktree add|list`, `hagent`, and Herdr commands that only read or lay out workspaces.
 3. **Guard script.** [`hooks/guard.sh`](hooks/guard.sh) checks the actual command before it runs, which catches what patterns can't:
    - **Blocks** `rm` on a variable or command substitution, `rm -r`/`-f` on `/`, a top-level directory, a home directory or anything directly in it, `.`, `..`, or `*`, `find -delete` from those places, and force pushes in any form (including `git -C dir push -f`).

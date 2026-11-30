@@ -68,6 +68,8 @@
       "herdr pane close*": "ask",
       "herdr worktree remove*": "ask",
       "herdr session stop*": "ask",
+      "herdr server stop*": "ask",
+      "herdr session delete*": "ask",
 
       "git push *--force*": "deny",
       "git push -f*": "deny",
@@ -80,9 +82,7 @@
       "mkfs*": "deny",
       "dd *of=/dev/*": "deny",
       "diskutil erase*": "deny",
-      "diskutil zeroDisk*": "deny",
-      "herdr server stop*": "deny",
-      "herdr session delete*": "deny"
+      "diskutil zeroDisk*": "deny"
     }
   }
 }
